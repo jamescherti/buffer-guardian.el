@@ -214,6 +214,9 @@ If set to nil, this feature is disabled."
 This allows saving all file-visiting buffers at once, repeating the
 operation at the specified interval.
 
+The operation runs once per idle period and is repeated when Emacs becomes idle
+again.
+
 If set to nil, this feature is disabled."
   :type '(choice (integer :tag "Seconds")
                  (const :tag "Disabled" nil))
@@ -225,7 +228,7 @@ If set to nil, this feature is disabled."
          (when (and value (bound-and-true-p buffer-guardian-mode))
            (setq buffer-guardian--save-all-buffers-idle-timer
                  (run-with-idle-timer
-                  value value #'buffer-guardian-save-all-buffers-maybe))))
+                  value t #'buffer-guardian-save-all-buffers-maybe))))
   :group 'buffer-guardian)
 
 (defcustom buffer-guardian-inhibit-saving-remote-files t
