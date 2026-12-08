@@ -1,9 +1,9 @@
 ;;; test-buffer-guardian.el --- Tests for buffer-guardian.el -*- lexical-binding: t -*-
 
-;; Copyright (C) 2026 James Cherti | https://www.jamescherti.com/contact/
+;; Copyright (C) 2026 James Cherti | https://www.jamescherti.com/contact
 
 ;; Author: James Cherti
-;; Version: 1.0.3
+;; Version: 1.0.4
 ;; URL: https://github.com/jamescherti/buffer-guardian.el
 ;; Keywords: convenience
 ;; Package-Requires: ((emacs "24.3"))
