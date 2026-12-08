@@ -1,7 +1,7 @@
 ;;; buffer-guardian.el --- Automatically Save Buffers Without Manual Intervention -*- lexical-binding: t -*-
 
 ;; Author: James Cherti <https://www.jamescherti.com/contact/>
-;; URL: https://github.com/jamescherti/jc-dev
+;; URL: https://github.com/jamescherti/jc-dev/
 ;; Package-Requires: ((emacs "27.1"))
 ;; Keywords: convenience, files
 ;; Version: 1.0.4

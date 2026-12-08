@@ -1,6 +1,6 @@
 ;;; test-buffer-guardian.el --- Tests for buffer-guardian.el -*- lexical-binding: t -*-
 
-;; Copyright (C) 2026 James Cherti | https://www.jamescherti.com/contact
+;; Copyright (C) 2026 James Cherti | https://www.jamescherti.com/contact/
 
 ;; Author: James Cherti
 ;; Version: 1.0.4
@@ -66,42 +66,42 @@ NAME is the buffer name and BODY is executed."
 (ert-deftest test-buffer-guardian-predicate-logic ()
   "Test that the internal predicate correctly identifies what to save."
   (test-buffer-guardian--with-test-buffer "test-save.txt"
-    ;; Should save modified file-visiting buffer
-    (should (buffer-guardian--predicate))
+                                          ;; Should save modified file-visiting buffer
+                                          (should (buffer-guardian--predicate))
 
-    ;; Should NOT save if not modified
-    (set-buffer-modified-p nil)
-    (should-not (buffer-guardian--predicate))
+                                          ;; Should NOT save if not modified
+                                          (set-buffer-modified-p nil)
+                                          (should-not (buffer-guardian--predicate))
 
-    ;; Should NOT save if excluded by regexp
-    (set-buffer-modified-p t)
-    (let ((buffer-guardian-exclude-regexps '("\\.txt$")))
-      (should-not (buffer-guardian--predicate)))))
+                                          ;; Should NOT save if excluded by regexp
+                                          (set-buffer-modified-p t)
+                                          (let ((buffer-guardian-exclude-regexps '("\\.txt$")))
+                                            (should-not (buffer-guardian--predicate)))))
 
 (ert-deftest test-buffer-guardian-max-buffer-size ()
   "Test that buffers exceeding `buffer-guardian-max-buffer-size' are not saved."
   (test-buffer-guardian--with-test-buffer "large-file.txt"
-    (insert "1234567890")
-    (let ((buffer-guardian-max-buffer-size 5))
-      (should-not (buffer-guardian--predicate)))
-    (let ((buffer-guardian-max-buffer-size 15))
-      (should (buffer-guardian--predicate)))))
+                                          (insert "1234567890")
+                                          (let ((buffer-guardian-max-buffer-size 5))
+                                            (should-not (buffer-guardian--predicate)))
+                                          (let ((buffer-guardian-max-buffer-size 15))
+                                            (should (buffer-guardian--predicate)))))
 
 (ert-deftest test-buffer-guardian-custom-predicates ()
   "Test the behavior of `buffer-guardian-predicate-functions'."
   (test-buffer-guardian--with-test-buffer "pred.txt"
-    (let ((buffer-guardian-predicate-functions (list (lambda () t))))
-      (should (buffer-guardian--predicate)))
+                                          (let ((buffer-guardian-predicate-functions (list (lambda () t))))
+                                            (should (buffer-guardian--predicate)))
 
-    (let ((buffer-guardian-predicate-functions (list (lambda () nil))))
-      (should-not (buffer-guardian--predicate)))
+                                          (let ((buffer-guardian-predicate-functions (list (lambda () nil))))
+                                            (should-not (buffer-guardian--predicate)))
 
-    ;; Test error handling in predicates (should catch error and return nil/fail
-    ;; gracefully)
-    (let ((buffer-guardian-predicate-functions (list (lambda ()
-                                                       (error "Mock error")))))
-      (cl-letf (((symbol-function 'display-warning) (lambda (&rest _) nil)))
-        (should-not (buffer-guardian--predicate))))))
+                                          ;; Test error handling in predicates (should catch error and return nil/fail
+                                          ;; gracefully)
+                                          (let ((buffer-guardian-predicate-functions (list (lambda ()
+                                                                                             (error "Mock error")))))
+                                            (cl-letf (((symbol-function 'display-warning) (lambda (&rest _) nil)))
+                                              (should-not (buffer-guardian--predicate))))))
 
 ;; (ert-deftest test-buffer-guardian-remote-files ()
 ;;   "Test saving logic for remote files."
@@ -116,36 +116,36 @@ NAME is the buffer name and BODY is executed."
 (ert-deftest test-buffer-guardian-nonexistent-files ()
   "Test saving logic for nonexistent files."
   (test-buffer-guardian--with-test-buffer "does-not-exist.txt"
-    (cl-letf (((symbol-function 'file-exists-p)
-               (lambda (_)
-                 nil)))
-      (let ((buffer-guardian-inhibit-saving-nonexistent-files t))
-        (should-not (buffer-guardian--predicate)))
-      (let ((buffer-guardian-inhibit-saving-nonexistent-files nil))
-        (should (buffer-guardian--predicate))))))
+                                          (cl-letf (((symbol-function 'file-exists-p)
+                                                     (lambda (_)
+                                                       nil)))
+                                            (let ((buffer-guardian-inhibit-saving-nonexistent-files t))
+                                              (should-not (buffer-guardian--predicate)))
+                                            (let ((buffer-guardian-inhibit-saving-nonexistent-files nil))
+                                              (should (buffer-guardian--predicate))))))
 
 (ert-deftest test-buffer-guardian-special-buffers ()
   "Test predicate resolution for org-src and edit-indirect buffers."
   (test-buffer-guardian--with-test-buffer "special.txt"
-    ;; Clear file name to simulate non-file-visiting buffer
-    (setq buffer-file-name nil)
+                                          ;; Clear file name to simulate non-file-visiting buffer
+                                          (setq buffer-file-name nil)
 
-    ;; Org-src
-    (cl-letf (((symbol-function 'org-src-edit-buffer-p)
-               (lambda ()
-                 t)))
-      (let ((buffer-guardian-handle-org-src t))
-        (should (eq (buffer-guardian--predicate t)
-                    'org-src)))
-      (let ((buffer-guardian-handle-org-src nil))
-        (should-not (buffer-guardian--predicate t))))
+                                          ;; Org-src
+                                          (cl-letf (((symbol-function 'org-src-edit-buffer-p)
+                                                     (lambda ()
+                                                       t)))
+                                            (let ((buffer-guardian-handle-org-src t))
+                                              (should (eq (buffer-guardian--predicate t)
+                                                          'org-src)))
+                                            (let ((buffer-guardian-handle-org-src nil))
+                                              (should-not (buffer-guardian--predicate t))))
 
-    ;; Edit-indirect
-    (setq-local edit-indirect--overlay t)
-    (let ((buffer-guardian-handle-edit-indirect t))
-      (should (eq (buffer-guardian--predicate t) 'edit-indirect)))
-    (let ((buffer-guardian-handle-edit-indirect nil))
-      (should-not (buffer-guardian--predicate t)))))
+                                          ;; Edit-indirect
+                                          (setq-local edit-indirect--overlay t)
+                                          (let ((buffer-guardian-handle-edit-indirect t))
+                                            (should (eq (buffer-guardian--predicate t) 'edit-indirect)))
+                                          (let ((buffer-guardian-handle-edit-indirect nil))
+                                            (should-not (buffer-guardian--predicate t)))))
 
 ;;; Test Cases - Hooks and Triggers
 
@@ -153,26 +153,26 @@ NAME is the buffer name and BODY is executed."
   "Ensure save-all does nothing if `buffer-guardian-mode' is disabled."
   (let ((save-called nil))
     (test-buffer-guardian--with-test-buffer "defensive.txt"
-      (cl-letf (((symbol-function 'buffer-guardian-save-buffer-maybe)
-                 (lambda (&rest _)
-                   (setq save-called t))))
-        (let ((buffer-guardian-mode nil))
-          (buffer-guardian-save-all-buffers-maybe)
-          (should-not save-called))
+                                            (cl-letf (((symbol-function 'buffer-guardian-save-buffer-maybe)
+                                                       (lambda (&rest _)
+                                                         (setq save-called t))))
+                                              (let ((buffer-guardian-mode nil))
+                                                (buffer-guardian-save-all-buffers-maybe)
+                                                (should-not save-called))
 
-        (let ((buffer-guardian-mode t))
-          (buffer-guardian-save-all-buffers-maybe)
-          (should save-called))))))
+                                              (let ((buffer-guardian-mode t))
+                                                (buffer-guardian-save-all-buffers-maybe)
+                                                (should save-called))))))
 
 (ert-deftest test-buffer-guardian-mouse-leave-trigger ()
   "Test that `mouse-leave-buffer-hook' triggers save."
   (let ((save-called nil)
         (buffer-guardian-mode t))
     (test-buffer-guardian--with-test-buffer "mouse.txt"
-      (cl-letf (((symbol-function 'save-buffer) (lambda (&rest _)
-                                                  (setq save-called t))))
-        (buffer-guardian--mouse-leave-buffer-hook)
-        (should save-called)))))
+                                            (cl-letf (((symbol-function 'save-buffer) (lambda (&rest _)
+                                                                                        (setq save-called t))))
+                                              (buffer-guardian--mouse-leave-buffer-hook)
+                                              (should save-called)))))
 
 (ert-deftest test-buffer-guardian-window-change-logic ()
   "Test that switching windows saves the previous buffer."
@@ -181,18 +181,18 @@ NAME is the buffer name and BODY is executed."
         (buffer-guardian-save-on-window-selection-change t)
         (buffer-guardian--previous-buffer nil))
     (test-buffer-guardian--with-test-buffer "buf-old.txt"
-      (let ((old-buf (current-buffer)))
-        (test-buffer-guardian--with-test-buffer "buf-new.txt"
-          (let ((new-buf (current-buffer)))
-            (setq buffer-guardian--previous-buffer old-buf)
-            (cl-letf (((symbol-function 'save-buffer)
-                       (lambda (&rest _)
-                         (push (current-buffer) saved-bufs))))
-              (save-window-excursion
-                (set-window-buffer (selected-window) new-buf)
-                (buffer-guardian--on-buffer-change (selected-window)))
-              (should (memq old-buf saved-bufs))
-              (should (eq buffer-guardian--previous-buffer new-buf)))))))))
+                                            (let ((old-buf (current-buffer)))
+                                              (test-buffer-guardian--with-test-buffer "buf-new.txt"
+                                                                                      (let ((new-buf (current-buffer)))
+                                                                                        (setq buffer-guardian--previous-buffer old-buf)
+                                                                                        (cl-letf (((symbol-function 'save-buffer)
+                                                                                                   (lambda (&rest _)
+                                                                                                     (push (current-buffer) saved-bufs))))
+                                                                                          (save-window-excursion
+                                                                                            (set-window-buffer (selected-window) new-buf)
+                                                                                            (buffer-guardian--on-buffer-change (selected-window)))
+                                                                                          (should (memq old-buf saved-bufs))
+                                                                                          (should (eq buffer-guardian--previous-buffer new-buf)))))))))
 
 (ert-deftest test-buffer-guardian-focus-loss ()
   "Test that losing focus triggers a save-all."
@@ -230,22 +230,22 @@ NAME is the buffer name and BODY is executed."
   (let ((save-called nil)
         (buffer-guardian-mode t))
     (test-buffer-guardian--with-test-buffer "advised.txt"
-      (cl-letf (((symbol-function 'buffer-guardian-save-buffer-maybe)
-                 (lambda (&rest _)
-                   (setq save-called t))))
-        (let ((buffer-guardian--list-advised-functions nil)
-              (original-val buffer-guardian-save-trigger-functions))
-          (unwind-protect
-              (progn
-                ;; Apply advice
-                (custom-set-variables
-                 '(buffer-guardian-save-trigger-functions
-                   '(test-buffer-guardian--mock-cmd)))
-                (test-buffer-guardian--mock-cmd)
-                (should save-called))
-            ;; Cleanup advice safely
-            (custom-set-variables
-             `(buffer-guardian-save-trigger-functions ',original-val))))))))
+                                            (cl-letf (((symbol-function 'buffer-guardian-save-buffer-maybe)
+                                                       (lambda (&rest _)
+                                                         (setq save-called t))))
+                                              (let ((buffer-guardian--list-advised-functions nil)
+                                                    (original-val buffer-guardian-save-trigger-functions))
+                                                (unwind-protect
+                                                    (progn
+                                                      ;; Apply advice
+                                                      (custom-set-variables
+                                                       '(buffer-guardian-save-trigger-functions
+                                                         '(test-buffer-guardian--mock-cmd)))
+                                                      (test-buffer-guardian--mock-cmd)
+                                                      (should save-called))
+                                                  ;; Cleanup advice safely
+                                                  (custom-set-variables
+                                                   `(buffer-guardian-save-trigger-functions ',original-val))))))))
 
 ;;; Test Cases - Save Execution Logic
 
@@ -254,13 +254,13 @@ NAME is the buffer name and BODY is executed."
   (let ((save-called nil)
         (buffer-guardian-mode t))
     (test-buffer-guardian--with-test-buffer "external.txt"
-      (cl-letf (((symbol-function 'save-buffer)
-                 (lambda (&rest _)
-                   (setq save-called t)))
-                ((symbol-function 'verify-visited-file-modtime)
-                 (lambda (&rest _) nil)))
-        (buffer-guardian-save-buffer-maybe)
-        (should-not save-called)))))
+                                            (cl-letf (((symbol-function 'save-buffer)
+                                                       (lambda (&rest _)
+                                                         (setq save-called t)))
+                                                      ((symbol-function 'verify-visited-file-modtime)
+                                                       (lambda (&rest _) nil)))
+                                              (buffer-guardian-save-buffer-maybe)
+                                              (should-not save-called)))))
 
 (ert-deftest test-buffer-guardian-save-special-buffers ()
   "Test execution of special buffer save functions."
@@ -274,33 +274,33 @@ NAME is the buffer name and BODY is executed."
 
       ;; Test Org-src save execution
       (test-buffer-guardian--with-test-buffer "org-src"
-        (setq buffer-file-name nil)
-        (cl-letf (((symbol-function 'buffer-guardian--predicate)
-                   (lambda (_) 'org-src)))
-          (buffer-guardian-save-buffer-maybe)
-          (should org-saved)))
+                                              (setq buffer-file-name nil)
+                                              (cl-letf (((symbol-function 'buffer-guardian--predicate)
+                                                         (lambda (_) 'org-src)))
+                                                (buffer-guardian-save-buffer-maybe)
+                                                (should org-saved)))
 
       ;; Test edit-indirect save execution
       (test-buffer-guardian--with-test-buffer "edit-indirect"
-        (setq buffer-file-name nil)
-        (cl-letf (((symbol-function 'buffer-guardian--predicate)
-                   (lambda (_) 'edit-indirect)))
-          (buffer-guardian-save-buffer-maybe)
-          (should indirect-saved))))))
+                                              (setq buffer-file-name nil)
+                                              (cl-letf (((symbol-function 'buffer-guardian--predicate)
+                                                         (lambda (_) 'edit-indirect)))
+                                                (buffer-guardian-save-buffer-maybe)
+                                                (should indirect-saved))))))
 
 (ert-deftest test-buffer-guardian-skip-save-missing-dir ()
   "Test that saving is skipped when the parent directory does not exist."
   (let ((save-called nil)
         (buffer-guardian-mode t))
     (test-buffer-guardian--with-test-buffer "missing-dir-test"
-      (setq buffer-file-name "/fake/nonexistent/path/file.txt")
-      (cl-letf (((symbol-function 'save-buffer)
-                 (lambda (&rest _)
-                   (setq save-called t)))
-                ((symbol-function 'file-directory-p)
-                 (lambda (_) nil)))
-        (buffer-guardian-save-buffer-maybe)
-        (should-not save-called)))))
+                                            (setq buffer-file-name "/fake/nonexistent/path/file.txt")
+                                            (cl-letf (((symbol-function 'save-buffer)
+                                                       (lambda (&rest _)
+                                                         (setq save-called t)))
+                                                      ((symbol-function 'file-directory-p)
+                                                       (lambda (_) nil)))
+                                              (buffer-guardian-save-buffer-maybe)
+                                              (should-not save-called)))))
 
 (provide 'test-buffer-guardian)
 ;;; test-buffer-guardian.el ends here
